@@ -1,0 +1,31 @@
+@import "tailwindcss/preflight";
+@import "tailwindcss/utilities";
+
+/* apna custom CSS niche likho */
+@keyframes slide-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-slide-in {
+  animation: slide-in 0.3s ease-out forwards;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #111827; /* gray-900 */
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: #374151; /* gray-700 */
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #6b21a8; /* purple-700 hover */
+}

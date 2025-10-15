@@ -1,0 +1,160 @@
+.loader-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+
+  /* ✅ Make background transparent */
+  background: rgba(0, 0, 0, 0); /* fully transparent */
+  backdrop-filter: none; /* remove blur if you had it */
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.loader-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+}
+
+.glow-circle {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(96, 165, 250, 0.15) 0%, transparent 70%);
+  animation: pulse-glow 2s ease-in-out infinite;
+  z-index: 0;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.2); opacity: 0.8; }
+}
+
+.loader-container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  position: relative;
+  z-index: 1;
+}
+
+.person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: bounce 1.4s ease-in-out infinite;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.3));
+}
+
+.person:nth-child(1) { animation-delay: 0s; }
+.person:nth-child(2) { animation-delay: 0.25s; }
+.person:nth-child(3) { animation-delay: 0.5s; }
+
+.head {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  margin-bottom: 6px;
+  position: relative;
+  overflow: hidden;
+}
+
+.head::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+  100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+}
+
+.body {
+  width: 20px;
+  height: 48px;
+  border-radius: 10px 10px 15px 15px;
+  position: relative;
+}
+
+.arms {
+  position: absolute;
+  top: 10px;
+  width: 70px;
+  height: 5px;
+  border-radius: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.person:nth-child(1) .head { background: linear-gradient(135deg, #60a5fa, #3b82f6); }
+.person:nth-child(1) .body, .person:nth-child(1) .arms { background: linear-gradient(180deg, #60a5fa, #3b82f6); }
+
+.person:nth-child(2) .head { background: linear-gradient(135deg, #a78bfa, #8b5cf6); }
+.person:nth-child(2) .body, .person:nth-child(2) .arms { background: linear-gradient(180deg, #a78bfa, #8b5cf6); }
+
+.person:nth-child(3) .head { background: linear-gradient(135deg, #f472b6, #ec4899); }
+.person:nth-child(3) .body, .person:nth-child(3) .arms { background: linear-gradient(180deg, #f472b6, #ec4899); }
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-30px) scale(1.05); }
+  60% { transform: translateY(-30px) scale(0.95); }
+}
+
+.text {
+  color: transparent;
+  background: linear-gradient(90deg, #60a5fa, #a78bfa, #f472b6, #60a5fa);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  font-family: 'Segoe UI', Roboto, sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 4px;
+  animation: gradient-shift 3s ease infinite;
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.dots {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #475569;
+  animation: dot-pulse 1.4s ease-in-out infinite;
+}
+
+.dot:nth-child(1) { animation-delay: 0s; }
+.dot:nth-child(2) { animation-delay: 0.25s; }
+.dot:nth-child(3) { animation-delay: 0.5s; }
+
+@keyframes dot-pulse {
+  0%, 100% { background: #475569; transform: scale(1); }
+  50% { background: #60a5fa; transform: scale(1.3); }
+}

@@ -10,7 +10,7 @@ import EditProfilePage from "@/profile/edit/edit_page";
 import LoginPage from "@/auth/login/page";
 import SignupPage from "@/auth/signup/page";
 import FeedPage from "@/feed/feedpage";
-
+import ComplaintPage from "@/CompainPage/complaint";
 import { AuthProvider } from "@/context/AuthContext";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -41,7 +41,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 {pathname === "/profile/edit" && <EditProfilePage />}
                 {pathname === "/auth/login" && <LoginPage />}
                 {pathname === "/auth/signup" && <SignupPage />}
-                {pathname === "/feed" && <FeedPage />} {/* ✅ feed route added */}
+                {pathname === "/feed" && <FeedPage />}
+                {pathname === "/complaint" && <ComplaintPage />}
 
                 {/* Default */}
                 {pathname !== "/profile" &&
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   pathname !== "/auth/login" &&
                   pathname !== "/auth/signup" &&
                   pathname !== "/feed" &&
+                  pathname !== "/complaint" &&
                   children}
               </main>
             </>

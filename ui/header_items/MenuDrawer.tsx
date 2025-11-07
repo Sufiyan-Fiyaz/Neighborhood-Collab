@@ -32,7 +32,7 @@ const MenuDrawer: FC<MenuDrawerProps> = ({ onClose }) => {
         {/* Menu Links */}
         <nav className="flex flex-col space-y-5 text-lg">
           <Link href="/feed" onClick={onClose} className="hover:text-[#7C3AED] transition">Feed</Link>
-          <Link href="/complaints" onClick={onClose} className="hover:text-[#7C3AED] transition">Complaints</Link>
+          <Link href="/complaint" onClick={onClose} className="hover:text-[#7C3AED] transition">Complaints</Link>
           <Link href="/vendor" onClick={onClose} className="hover:text-[#7C3AED] transition">Vendors</Link>
           <Link href="/about" onClick={onClose} className="hover:text-[#7C3AED] transition">About Us</Link>
           <Link href="/contact" onClick={onClose} className="hover:text-[#7C3AED] transition">Contact</Link>

@@ -8,6 +8,8 @@ import { User, PostCardUser } from "@/types/profile_interface";
 import LoaderOverlay from "@/Loader/LoaderOverlay";
 import axios from "axios";
 import Feed from "./components/Feed";
+import ComplaintHistory from "@/complaint/ComplaintHistory";
+import RemarksPopup from "@/complaint/RemarksPopup";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -20,46 +22,58 @@ export default function ProfilePage() {
   const [usersMap, setUsersMap] = useState<{
     [key: number]: PostCardUser | null;
   }>({});
+  const [selectedComplaint, setSelectedComplaint] = useState<number | null>(
+    null
+  );
+  const [isRemarksOpen, setIsRemarksOpen] = useState(false);
 
-useEffect(() => {
-  const userId = localStorage.getItem("userId");
-  if (!userId) {
-    setLoading(false);
-    return;
-  }
-
-  const fetchUserAndPosts = async () => {
-    try {
-      // Fetch user profile
-      const userRes = await fetch(`https://localhost:7228/api/User/${userId}`);
-      if (!userRes.ok) throw new Error("Failed to fetch user");
-      const userData: User = await userRes.json();
-      setUser(userData);
-
-      // Fetch user posts
-      const postRes = await axios.get(`https://localhost:7228/api/Posts/user/${userId}`);
-      interface PostFromApi {
-        postId: number;
-        userId: number;
-        content?: string | null;
-        subText?: string;
-        icon?: string;
-        createdAt: string;
-        media?: any[];
-      }
-
-      const postsData: PostFromApi[] = postRes.data.data || [];
-      setPosts(postsData);
-    } catch (err) {
-      console.error("Error fetching profile data:", err);
-    } finally {
-      setLoading(false);
-    }
+  const openRemarksFromHistory = (id: number) => {
+    setSelectedComplaint(id);
+    setIsRemarksOpen(true);
   };
 
-  fetchUserAndPosts();
-}, []);
+  useEffect(() => {
+    const userId = localStorage.getItem("userId");
+    if (!userId) {
+      setLoading(false);
+      return;
+    }
 
+    const fetchUserAndPosts = async () => {
+      try {
+        // Fetch user profile
+        const userRes = await fetch(
+          `https://localhost:7228/api/User/${userId}`
+        );
+        if (!userRes.ok) throw new Error("Failed to fetch user");
+        const userData: User = await userRes.json();
+        setUser(userData);
+
+        // Fetch user posts
+        const postRes = await axios.get(
+          `https://localhost:7228/api/Posts/user/${userId}`
+        );
+        interface PostFromApi {
+          postId: number;
+          userId: number;
+          content?: string | null;
+          subText?: string;
+          icon?: string;
+          createdAt: string;
+          media?: any[];
+        }
+
+        const postsData: PostFromApi[] = postRes.data.data || [];
+        setPosts(postsData);
+      } catch (err) {
+        console.error("Error fetching profile data:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUserAndPosts();
+  }, []);
 
   const goToLogin = () => router.push("/auth/login");
   const goToEditProfile = () => router.push("/profile/edit");
@@ -71,10 +85,10 @@ useEffect(() => {
         title: "No Posts Yet",
         msg: "When you share posts, they’ll appear here.",
       },
-      Videos: {
+      Complaints: {
         icon: "🎥",
-        title: "No Videos Yet",
-        msg: "When you upload videos, they’ll appear here.",
+        title: "No Complaints Yet",
+        msg: "When you Post Complaints, they’ll appear here.",
       },
       Reposts: {
         icon: "🔁",
@@ -111,7 +125,7 @@ useEffect(() => {
             src={
               user?.profileImage
                 ? `https://localhost:7228${user.profileImage}`
-                : "/profile-placeholder.png"
+                : "avatar.png"
             }
             alt="Profile Picture"
             fill
@@ -164,7 +178,7 @@ useEffect(() => {
       {/* Tabs */}
       <div className="w-full max-w-md">
         <div className="flex justify-around text-gray-400 text-sm border-b border-gray-800 pb-2">
-          {["Posts", "Videos", "Reposts", "Tagged"].map((tab) => (
+          {["Posts", "Complaints", "Reposts", "Tagged"].map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
@@ -181,8 +195,33 @@ useEffect(() => {
       </div>
 
       {/* Content */}
-      <div className="text-center mt-12 w-full max-w-md">
-        <Feed />
+  <div className="text-left mt-12 w-full max-w-md">
+        {/* <Feed /> */}
+        {activeTab === "Posts" ? (
+          posts.length > 0 ? (
+            <Feed />
+          ) : (
+            renderEmptySection()
+          )
+        ) : activeTab === "Complaints" ? (
+          <ComplaintHistory onOpenRemarks={openRemarksFromHistory} />
+        ) : (
+          renderEmptySection()
+        )}
+        {isRemarksOpen && selectedComplaint && (
+          <RemarksPopup
+            complaint={{ complaintId: selectedComplaint }}
+            open={isRemarksOpen}
+            onClose={() => {
+              setIsRemarksOpen(false);
+              setSelectedComplaint(null);
+            }}
+            onRemarkChange={(count) => {
+              console.log("Remarks updated:", count);
+            }}
+            user={authUser ?? undefined}
+          />
+        )}
       </div>
     </div>
   );

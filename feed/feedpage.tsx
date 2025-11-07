@@ -36,7 +36,7 @@ export default function FeedPage() {
     <div className="min-h-screen bg-gradient-to-b from-gray-900 via-gray-950 to-black text-white flex flex-col items-center py-10 px-4">
       <div className="max-w-xl w-full space-y-6">
         <h1 className="text-3xl font-bold text-center bg-gradient-to-r from-purple-400 to-blue-500 bg-clip-text text-transparent drop-shadow-lg">
-          🌌 Community Feed
+           Community Feed
         </h1>
         <FeedForm />
         {loading ? (

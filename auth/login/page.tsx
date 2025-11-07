@@ -1,5 +1,5 @@
 "use client";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import { FaFacebookF, FaApple } from "react-icons/fa";
@@ -11,6 +11,7 @@ import { User } from "@/types/profile_interface";
 export default function LoginPage() {
   const [form, setForm] = useState({ email: "", password: "" });
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { login } = useAuth();
 
 const handleLogin = async (e: React.FormEvent) => {
@@ -57,7 +58,9 @@ if (data.user && data.user.id && data.user.name && data.user.email) {
           showConfirmButton: false,
         });
 
-        setTimeout(() => router.push("/profile"), 1500);
+  // If a `next` param was provided, navigate there after login; otherwise fall back to /profile
+  const dest = searchParams?.get("next") || "/profile";
+  setTimeout(() => router.push(dest), 1500);
       } else {
         Swal.fire({
           icon: "error",

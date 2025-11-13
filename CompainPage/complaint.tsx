@@ -8,7 +8,6 @@ import { fetchComplaints } from "@/utils/api";
 import ComplaintForm from "../complaint/ComplaintForm";
 import ComplaintHistory from "../complaint/ComplaintHistory";
 import TermsAndPolicies from "../complaint/TermsAndPolicies";
-import Modal from "../complaint/Modal";
 import RemarksPopup from "@/complaint/RemarksPopup";
 
 interface Complaint {
@@ -221,19 +220,14 @@ export default function ComplaintPage() {
   }, []);
 
   const openRemarksFromHistory = (id: number) => {
-    // close history modal first (so its backdrop goes away)
-    setShowHistory(false);
-
-    // small delay to let modal close animation/backdrop clear
-    if (remarkOpenTimer.current) window.clearTimeout(remarkOpenTimer.current);
-    remarkOpenTimer.current = window.setTimeout(() => {
-      setSelectedComplaint(id);
-      setIsRemarksOpen(true);
+    if (remarkOpenTimer.current) {
+      window.clearTimeout(remarkOpenTimer.current);
       remarkOpenTimer.current = null;
-    }, 260); // adjust delay if your modal animation is different
+    }
+    setSelectedComplaint(id);
+    setIsRemarksOpen(true);
   };
 
-  // ✅ Fetch latest like/dislike count + reaction status after reload
   useEffect(() => {
     const fetchReactionStatus = async () => {
       if (!userId || !complaints.length) return;
@@ -277,14 +271,12 @@ export default function ComplaintPage() {
         let dislikes = c.dislikes ?? 0;
         let newState: "like" | "dislike" | null = null;
 
-        // ✅ Proper toggle logic
         if (current === type) {
           // Remove current reaction
           if (type === "like") likes = Math.max(0, likes - 1);
           else dislikes = Math.max(0, dislikes - 1);
           newState = null;
         } else {
-          // Switch or add new reaction
           if (type === "like") {
             likes += 1;
             if (current === "dislike") dislikes = Math.max(0, dislikes - 1);
@@ -381,6 +373,29 @@ export default function ComplaintPage() {
     setIsModalOpen(true);
   };
 
+  const openCreateFlow = () => {
+    try {
+      const accepted = user?.id
+        ? !!localStorage.getItem(`termsAccepted_${user.id}`)
+        : false;
+
+      if (complaints.length > 0 || accepted) {
+        setIsModalOpen(true);
+      } else {
+        setIsTermsOpen(true);
+      }
+    } catch (e) {
+      setIsTermsOpen(true);
+    }
+  };
+
+  const openCreateFromHistory = () => {
+    setShowHistory(false);
+    openCreateFlow();
+  };
+
+  // History panel is shown centered and fixed (not draggable).
+
   // If the user is not signed in, show a helpful and attractive sign-in card.
   if (!user) {
     // Still checking whether a saved session exists
@@ -446,24 +461,7 @@ export default function ComplaintPage() {
         {/* Buttons */}
         <div className="flex justify-center gap-3">
           <button
-            onClick={() => {
-              // If user already has complaints or previously accepted terms, open form directly
-              try {
-                const accepted = user?.id
-                  ? !!localStorage.getItem(`termsAccepted_${user.id}`)
-                  : false;
-
-                if (complaints.length > 0 || accepted) {
-                  setIsModalOpen(true);
-                } else {
-                  // first-time poster — show terms modal
-                  setIsTermsOpen(true);
-                }
-              } catch (e) {
-                // fallback: show terms modal
-                setIsTermsOpen(true);
-              }
-            }}
+            onClick={openCreateFlow}
             className="bg-purple-600 hover:bg-purple-700 px-5 py-2 rounded-lg font-medium transition-all duration-200"
           >
             + New Complaint
@@ -477,14 +475,30 @@ export default function ComplaintPage() {
           </button>
         </div>
 
-        {/* Modal */}
-        <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
-          <ComplaintForm
-            isOpen={isModalOpen}
-            onClose={() => setIsModalOpen(false)}
-            onSuccess={handleSuccess}
-          />
-        </Modal>
+        {/* Complaint Form popup — rendered without the shared Modal wrapper */}
+        {isModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div
+              className="absolute inset-0 bg-black/60"
+              onClick={() => setIsModalOpen(false)}
+              aria-hidden
+            />
+
+            <div
+              className="relative z-10 w-full max-w-3xl"
+              onClick={(e) => e.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+              aria-label="New Complaint"
+            >
+              <ComplaintForm
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                onSuccess={handleSuccess}
+              />
+            </div>
+          </div>
+        )}
 
         {/* Latest Complaints - REDESIGNED */}
         {!loading && latestComplaints.length > 0 && (
@@ -893,65 +907,67 @@ export default function ComplaintPage() {
           </div>
         )}
 
-        {/* Complaint History (popup) */}
-        <Modal isOpen={showHistory} onClose={() => setShowHistory(false)}>
-          <div
-            className="bg-[#242526] rounded-xl p-5 w-[500px] h-[600px] text-white relative flex flex-col"
-            role="dialog"
-            aria-label="Complaint History"
-          >
-            {showHistory && (
-              <div className="fixed inset-0 bg-black/70 flex justify-center items-center z-50">
-                <div
-                  className="bg-[#242526] rounded-xl p-5 w-[500px] h-[600px] text-white relative flex flex-col shadow-2xl"
-                  role="dialog"
-                  aria-label="Complaint History"
-                >
-                  {/* Header */}
-                  <div className="flex justify-between items-center mb-4 border-b border-gray-700 pb-2">
-                    <h2 className="text-xl font-semibold text-purple-400">
-                      Complaint History
-                    </h2>
-                    <button
-                      onClick={() => setShowHistory(false)}
-                      className="text-lg text-gray-400 hover:text-purple-400"
-                      aria-label="Close"
-                    >
-                      ✕
-                    </button>
-                  </div>
+{/* Complaint History (popup) — rendered without the shared Modal wrapper */}
+{showHistory && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center">
+    {/* Backdrop */}
+    <div
+      className="absolute inset-0 bg-black/60"
+      onClick={() => setShowHistory(false)}
+      aria-hidden
+    />
 
-                  {/* Scrollable Content */}
-                  <div className="flex-1 overflow-y-auto pr-2 space-y-3 custom-scrollbar">
-                    <ComplaintHistory
-                      key={reload ? "reload-1" : "reload-0"}
-                      onOpenRemarks={openRemarksFromHistory}
-                    />
-                  </div>
-                </div>
+    {/* Centered Panel */}
+    <div
+      className="relative z-10 w-[500px] h-[600px] max-h-[90vh] bg-[#242526] rounded-xl p-5 text-white flex flex-col mx-4"
+      role="dialog"
+      aria-label="Complaint History"
+      aria-modal="true"
+      onClick={(e) => e.stopPropagation()}
+    >
+      {/* Header */}
+      <div className="flex justify-between items-center mb-4 border-b border-gray-700 pb-2">
+        <h2 className="text-xl font-semibold text-purple-400">Complaint History</h2>
+        <button
+          onClick={() => setShowHistory(false)}
+          className="text-lg text-gray-400 hover:text-purple-400"
+          aria-label="Close"
+        >
+          ✕
+        </button>
+      </div>
 
-                {/* Custom Scrollbar Style */}
-                <style jsx>{`
-                  .custom-scrollbar::-webkit-scrollbar {
-                    width: 6px;
-                  }
-                  .custom-scrollbar::-webkit-scrollbar-track {
-                    background: #3a3b3c;
-                    border-radius: 3px;
-                  }
-                  .custom-scrollbar::-webkit-scrollbar-thumb {
-                    background-color: #6b21a8;
-                    border-radius: 3px;
-                    border: 1px solid #242526;
-                  }
-                  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-                    background-color: #a855f7;
-                  }
-                `}</style>
-              </div>
-            )}
-          </div>
-        </Modal>
+      {/* Scrollable Content */}
+      <div className="flex-1 overflow-y-auto pr-2 space-y-3 custom-scrollbar">
+        <ComplaintHistory
+          key={reload ? "reload-1" : "reload-0"}
+          onOpenRemarks={openRemarksFromHistory}
+          onCreate={openCreateFromHistory}
+        />
+      </div>
+
+      {/* Custom Scrollbar Style */}
+      <style jsx>{`
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: #3a3b3c;
+          border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background-color: #6b21a8;
+          border-radius: 3px;
+          border: 1px solid #242526;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background-color: #a855f7;
+        }
+      `}</style>
+    </div>
+  </div>
+)}
+
 
         {/* Terms & Policies */}
         {/* Terms modal used for first-time posters */}

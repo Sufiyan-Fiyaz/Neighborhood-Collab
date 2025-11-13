@@ -33,11 +33,13 @@ interface Complaint {
 interface Props {
   onOpenRemarks?: (complaintId: number) => void;
   refreshToggle?: number | string;
+  onCreate?: () => void;
 }
 
 export default function ComplaintHistory({
   onOpenRemarks,
   refreshToggle,
+  onCreate,
 }: Props) {
   const { user } = useAuth();
   const [complaints, setComplaints] = useState<Complaint[]>([]);
@@ -155,7 +157,20 @@ export default function ComplaintHistory({
   if (error) return <p className="text-red-400 text-center">{error}</p>;
   if (complaints.length === 0)
     return (
-      <p className="text-gray-400 text-center">No complaints submitted yet.</p>
+      <div className="w-full flex flex-col items-center justify-center py-8">
+        <div className="max-w-md text-center bg-gray-900 border border-gray-800 rounded-xl p-6 shadow-md">
+          <h3 className="text-lg font-semibold text-white mb-2">No complaints yet</h3>
+          <p className="text-gray-400 mb-4">You haven't posted any complaints yet. If you have a problem, register it here.</p>
+          <div className="flex justify-center">
+            <button
+              onClick={() => onCreate?.()}
+              className="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg font-medium text-white"
+            >
+              Register a complaint
+            </button>
+          </div>
+        </div>
+      </div>
     );
 
   const getPriorityColor = (priority?: string) => {

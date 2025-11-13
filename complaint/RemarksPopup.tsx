@@ -281,25 +281,92 @@ export default function RemarksPopup({
     setAvatarSrc("/profile-placeholder.png");
   }, [currentUser, remarks]);
 
-  if (!open) return null;
+  // Draggable dialog state for remarks popup
+  const D_W = 500;
+  const D_H = 600;
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+  const draggingRef = useRef(false);
+  const dragStartRef = useRef({ startX: 0, startY: 0, left: 0, top: 0 });
 
+  useEffect(() => {
+    if (!open) return;
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const left = Math.max(8, Math.round((vw - D_W) / 2));
+    const top = Math.max(8, Math.round((vh - D_H) / 2));
+    setPos({ left, top });
+
+    const onResize = () => {
+      const vw2 = window.innerWidth;
+      const vh2 = window.innerHeight;
+      const left2 = Math.max(8, Math.round((vw2 - D_W) / 2));
+      const top2 = Math.max(8, Math.round((vh2 - D_H) / 2));
+      setPos({ left: left2, top: Math.max(8, Math.min(top2, vh2 - D_H - 8)) });
+    };
+
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [open]);
+
+  const onHeaderPointerDown = (e: any) => {
+    e.stopPropagation();
+    draggingRef.current = true;
+    dragStartRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      left: pos?.left ?? 0,
+      top: pos?.top ?? 0,
+    };
+
+    const onPointerMove = (ev: PointerEvent) => {
+      if (!draggingRef.current) return;
+      const dx = ev.clientX - dragStartRef.current.startX;
+      const dy = ev.clientY - dragStartRef.current.startY;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const elW = dialogRef.current?.offsetWidth ?? D_W;
+      const elH = dialogRef.current?.offsetHeight ?? D_H;
+      let newLeft = dragStartRef.current.left + dx;
+      let newTop = dragStartRef.current.top + dy;
+      newLeft = Math.min(Math.max(8, newLeft), vw - elW - 8);
+      newTop = Math.min(Math.max(8, newTop), vh - elH - 8);
+      setPos({ left: newLeft, top: newTop });
+    };
+
+    const onPointerUp = () => {
+      draggingRef.current = false;
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+    };
+
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+  };
+
+  if (!open) return null;
   return (
-    <div
-      className="fixed inset-0 bg-black/70 flex items-center justify-center z-[9999]"
-      onClick={onClose}
-    >
+    <div className="fixed inset-0 bg-black/70 z-[9999]" onClick={onClose}>
       <div
-        className="bg-[#242526] rounded-xl p-5 w-[500px] h-[600px] text-white relative flex flex-col"
+        ref={dialogRef}
+        style={{
+          position: "fixed",
+          left: pos ? pos.left : undefined,
+          top: pos ? pos.top : undefined,
+          width: D_W,
+          height: D_H,
+          maxHeight: "90vh",
+        }}
+        className="bg-[#242526] rounded-xl p-5 text-white relative flex flex-col z-10"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex justify-between items-center mb-4 border-b border-gray-700 pb-2">
-          <h2 className="text-xl font-semibold text-purple-400">
-            Complaint Remarks
-          </h2>
-          <button
-            onClick={onClose}
-            className="text-lg text-gray-400 hover:text-purple-400"
-          >
+        <div
+          onPointerDown={onHeaderPointerDown}
+          className="flex justify-between items-center mb-4 border-b border-gray-700 pb-2 cursor-move"
+        >
+          <h2 className="text-xl font-semibold text-purple-400">Complaint Remarks</h2>
+          <button onClick={onClose} className="text-lg text-gray-400 hover:text-purple-400">
             ✕
           </button>
         </div>

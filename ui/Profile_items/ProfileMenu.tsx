@@ -39,8 +39,6 @@ const ProfileMenu: FC<ProfileMenuProps> = ({ onClose }) => {
         background: "#1a1a1a",
         color: "#fff",
       });
-
-      setTimeout(() => router.push("/profile"), 1500);
     }
   };
 
